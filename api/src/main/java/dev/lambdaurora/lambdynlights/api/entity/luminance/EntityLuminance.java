@@ -33,19 +33,30 @@ import java.util.Optional;
  */
 public interface EntityLuminance {
 	/**
-	 * Represents the Codec of an entity luminance provider.
-	 */
-	Codec<EntityLuminance> CODEC = Codec.withAlternative(
+		 * Represents the Codec of a list of entity luminance providers.
+		 *
+		 * <p>This is lazily initialized because it depends on {@link #CODEC}, which in turn depends on codecs that
+		 * reference this field. Initializing it eagerly would cause a circular class initialization during which the
+		 * field would still be null (notably in NeoForge datagen).</p>
+		 */
+		Codec<List<EntityLuminance>> LIST_CODEC = Codec.lazyInitialized(EntityLuminance::listCodec);
+
+		/**
+		 * Represents the Codec of an entity luminance provider.
+		 */
+		Codec<EntityLuminance> CODEC = Codec.withAlternative(
 			Type.CODEC.dispatch(EntityLuminance::type, Type::codec),
 			Value.DIRECT_CODEC
-	);
-	/**
-	 * Represents the Codec of a list of entity luminance providers.
-	 */
-	Codec<List<EntityLuminance>> LIST_CODEC = Codec.withAlternative(
-			CODEC.listOf(),
-			CODEC.xmap(List::of, List::getFirst)
-	);
+		);
+
+		/**
+		 * Creates the list codec lazily, after {@link #CODEC} has been initialized.
+		 *
+		 * @return the list codec
+		 */
+		private static Codec<List<EntityLuminance>> listCodec() {
+			return Codec.withAlternative(CODEC.listOf(), CODEC.xmap(List::of, List::getFirst));
+		}
 
 	/**
 	 * {@return the type of this entity luminance}
