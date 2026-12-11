@@ -707,6 +707,7 @@
 
 ## 4.14.0
 
+- Fixed sea pickles and campfires emitting dynamic light when held or thrown, as they only emit light when placed ([#405](https://github.com/LambdAurora/LambDynamicLights/issues/405)).
 - Updated to Minecraft 26.4.
 - Updated [SpruceUI].
 - Updated [Yumi Minecraft Libraries: Foundation].

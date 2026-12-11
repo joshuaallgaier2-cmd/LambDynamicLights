@@ -5,8 +5,5 @@
 			"minecraft:soul_campfire"
 		]
 	},
-	"luminance": {
-		"type": "block_self"
-	},
-	"water_sensitive": true
+	"luminance": 0
 }
