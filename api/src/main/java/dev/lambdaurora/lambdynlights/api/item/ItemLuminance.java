@@ -32,6 +32,23 @@ import java.util.stream.Stream;
  * @since 3.0.0
  */
 public sealed interface ItemLuminance permits ItemLuminance.Value, ItemLuminance.BlockReference, ItemLuminance.BlockSelf {
+
+	/**
+	 * {@return the luminance of the given block state as a held item}
+	 * <p>
+	 * Normalizes state-dependent light sources so held items do not emit light when the
+	 * emitting condition cannot apply to an item (e.g. sea pickles not waterlogged, campfires not lit).
+	 */
+	static int getHeldBlockStateLuminance(net.minecraft.world.level.block.state.BlockState state) {
+		if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)) {
+			state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, Boolean.FALSE);
+		}
+		if (state.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock
+				&& state.hasProperty(net.minecraft.world.level.block.CampfireBlock.LIT)) {
+			state = state.setValue(net.minecraft.world.level.block.CampfireBlock.LIT, Boolean.FALSE);
+		}
+		return state.getLightEmission();
+	}
 	Codec<ItemLuminance> CODEC = Codec.withAlternative(
 			Type.CODEC.dispatch(ItemLuminance::type, Type::codec),
 			Value.DIRECT_CODEC
@@ -125,7 +142,7 @@ public sealed interface ItemLuminance permits ItemLuminance.Value, ItemLuminance
 
 		@Override
 		public @Range(from = 0, to = 15) int getLuminance(ItemStack stack) {
-			return this.block.defaultBlockState().getLightEmission();
+			return getHeldBlockStateLuminance(this.block.defaultBlockState());
 		}
 	}
 
@@ -145,7 +162,7 @@ public sealed interface ItemLuminance permits ItemLuminance.Value, ItemLuminance
 
 		@Override
 		public @Range(from = 0, to = 15) int getLuminance(ItemStack stack) {
-			return Block.byItem(stack.getItem()).defaultBlockState().getLightEmission();
+			return getHeldBlockStateLuminance(Block.byItem(stack.getItem()).defaultBlockState());
 		}
 	}
 

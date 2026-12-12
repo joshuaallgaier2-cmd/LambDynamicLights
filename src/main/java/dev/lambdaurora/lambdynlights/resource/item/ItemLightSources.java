@@ -127,21 +127,38 @@ public final class ItemLightSources extends LightSourceLoader<ItemLightSource> i
 		}
 
 		if (!matchedAny) {
-			if (stack.getItem() instanceof BlockItem blockItem) {
-				var state = blockItem.getBlock().defaultBlockState();
-				var component = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
-
-				if (!component.isEmpty()) {
-					state = component.apply(state);
-				}
-
-				luminance = state.getLightEmission();
-			} else {
-				// In case someone injects there.
-				luminance = Block.byItem(stack.getItem()).defaultBlockState().getLightEmission();
-			}
+			luminance = getHeldBlockLuminance(stack);
 		}
 
 		return luminance;
+	}
+
+	/**
+	 * {@return the luminance of the block represented by the given held item stack}
+	 * <p>
+	 * This is used as a fallback when no explicit item light source matches.
+	 * The default block state is used as a baseline, then any item state component overrides
+	 * are applied. State-dependent emitters are normalized so held items do not emit light
+	 * when their emitting condition cannot apply to an item (e.g. sea pickles not waterlogged,
+	 * campfires not lit).
+	 *
+	 * @param stack the item stack
+	 */
+	private static int getHeldBlockLuminance(ItemStack stack) {
+		if (!(stack.getItem() instanceof BlockItem blockItem)) {
+			// In case someone injects there.
+			return dev.lambdaurora.lambdynlights.api.item.ItemLuminance.getHeldBlockStateLuminance(
+					Block.byItem(stack.getItem()).defaultBlockState()
+			);
+		}
+
+		var state = blockItem.getBlock().defaultBlockState();
+		var component = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+
+		if (!component.isEmpty()) {
+			state = component.apply(state);
+		}
+
+		return dev.lambdaurora.lambdynlights.api.item.ItemLuminance.getHeldBlockStateLuminance(state);
 	}
 }
